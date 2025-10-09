@@ -107,6 +107,16 @@ void Menu()
                 Console.WriteLine($"{Session.LoggedInCard.CardNumber}");
                 Console.Write("Enter Destination Info : ");
                 string destinationCard = Console.ReadLine()!;
+                try
+                {
+                    transactionService.CheckDestinationCard(destinationCard,Session.LoggedInCard.CardNumber);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.Message);
+                    Console.ReadKey();
+                    break;
+                }
                 Console.Write("Enter the amount : ");
                 float amount = float.Parse(Console.ReadLine()!);
                 var destinationName = cardService.GetCardHolderName(destinationCard);
