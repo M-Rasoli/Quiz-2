@@ -14,6 +14,7 @@ namespace Quiz_2.Contracts.RepositoryContracts
         List<GetTransactionDto> GetTransactionForDestination(string cardNumber);
         int AddNewTransaction(Transaction transaction);
         int GetLastTransactionForCard(string cardNumber);
+       
 
     }
 }

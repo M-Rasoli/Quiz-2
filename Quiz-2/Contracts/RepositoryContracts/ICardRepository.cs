@@ -10,11 +10,14 @@ namespace Quiz_2.Contracts.RepositoryContracts
     public interface ICardRepository
     {
         //CRUD
-        string UpdateCardBalanceDecreases(string cardNumber, float balance);
-        void UpdateCardBalanceIncrease(string cardNumber, float balance);
+        void UpdateCardBalance(string cardNumber, float balance);
         void UpdateCardIsActive(string cardNumber);
         int UpdateCardWorngPassword(string cardNumber);
         float GetCardBalance(string cardNumber);
-        Card GetCardByCardNumber(string cardNumber);
+        Card? GetCardByCardNumber(string cardNumber);
+        string UpdateCardPassword(string cardNumber, string password);
+        bool CheckOldPassword(string cardNumber, string oldPassword);
+        string? GetHolderCardName(string cardNumber);
+        void UpdateDailyLimit(string cardNumber, float amount);
     }
 }

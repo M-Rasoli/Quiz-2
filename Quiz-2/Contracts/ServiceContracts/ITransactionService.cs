@@ -13,8 +13,9 @@ namespace Quiz_2.Contracts.ServiceContracts
         List<GetTransactionDto> GetTransactionByCardNumber(string cardNumber);
         List<GetTransactionDto> GetTransactionForDestination(string cardNumber);
         int AddNewTransaction(string sourceCardNumber,string destinationCardNumber,float Amount);
-        void CheckCardBalance(string cardNumber, float Amount);
+        float CheckCardBalance(string cardNumber, float Amount);
         void CheckDestinationCard(string cardNumberDestination, string source);
         void CheckDailyLimmit(string cardNumber, float amount);
+        float CalculateFee(float amount);
     }
 }

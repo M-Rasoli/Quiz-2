@@ -10,9 +10,21 @@ namespace Quiz_2.Services
 {
     public class CardService(ICardRepository _cardRepository) : ICardService
     {
-        public int UpdateCardBalance(string cardNumber)
+        public string ChangePassword(string cardNumber, string oldPassword, string newPassword)
         {
-            throw new NotImplementedException();
+            if (_cardRepository.CheckOldPassword(cardNumber, oldPassword))
+            {
+                _cardRepository.UpdateCardPassword(cardNumber, newPassword);
+                return cardNumber;
+            }
+            else
+                throw new Exception("Wrong Password");
+
+        }
+
+        public string? GetCardHolderName(string cardNumber)
+        {
+            return _cardRepository.GetHolderCardName(cardNumber);
         }
 
     }

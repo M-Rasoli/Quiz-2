@@ -14,15 +14,11 @@ namespace Quiz_2.Services
     {
         public int AddNewTransaction(string sourceCardNumber, string destinationCardNumber, float Amount)
         {
-            CheckCardBalance(sourceCardNumber, Amount);
+            var sourceBalance = CheckCardBalance(sourceCardNumber, Amount);
             CheckDestinationCard(destinationCardNumber, sourceCardNumber);
-            CheckDailyLimmit(sourceCardNumber,Amount);
+            CheckDailyLimmit(sourceCardNumber, Amount);
             Transaction newTransaction = new Transaction();
             newTransaction.SourceCardNumber = sourceCardNumber;
-            if (destinationCardNumber.Length != 16)
-            {
-                throw new Exception("Invalid Card Number");
-            }
             newTransaction.DestinationCardNumber = destinationCardNumber;
             if (Amount <= 0)
             {
@@ -30,39 +26,46 @@ namespace Quiz_2.Services
             }
             newTransaction.Amount = Amount;
             newTransaction.IsSuccessful = true;
-            _cardRepository.UpdateCardBalanceDecreases(sourceCardNumber, Amount);
-            _cardRepository.UpdateCardBalanceIncrease(destinationCardNumber, Amount);
+            _cardRepository.UpdateCardBalance(sourceCardNumber, -sourceBalance);
+            //Set Rollback logic here !
+            _cardRepository.UpdateCardBalance(destinationCardNumber, +Amount);
             return _transactionRepository.AddNewTransaction(newTransaction);
 
         }
 
-        public void CheckCardBalance(string cardNumber, float Amount)
+        public float CheckCardBalance(string cardNumber, float Amount)
         {
+            var fee = CalculateFee(Amount);
+            var total = fee + Amount;
             var balance = _cardRepository.GetCardBalance(cardNumber);
-            if ((balance - Amount) < 0)
+            if ((balance - total) < 0)
             {
                 throw new Exception("Not enough balance");
             }
+            return total;
         }
+        public float CalculateFee(float amount)
+        {
+            if (amount > 1000)
+                return amount * 0.15f;
 
+            else return amount * 0.05f;
+
+        }
         public void CheckDestinationCard(string cardNumberDestination, string source)
         {
             var destiCard = _cardRepository.GetCardByCardNumber(cardNumberDestination);
-            if (destiCard == null)
-            {
+            if (cardNumberDestination.Length != 16 
+                || destiCard == null 
+                || cardNumberDestination == source 
+                || destiCard.IsActive == false)
                 throw new Exception("Invalid Destination Card");
-            }
-
-            if (cardNumberDestination == source)
-            {
-                throw new Exception("Invalid Destination Card");
-            }
 
             if (destiCard.IsActive == false)
-            {
                 throw new Exception("Destination Card is not active");
-            }
+            
         }
+
 
         public List<GetTransactionDto> GetTransactionByCardNumber(string cardNumber)
         {
@@ -76,7 +79,7 @@ namespace Quiz_2.Services
 
         public void CheckDailyLimmit(string cardNumber, float amount)
         {
-            float limmit = 250;
+            float limmit = 15000;
             var card = _cardRepository.GetCardByCardNumber(cardNumber);
             var day = _transactionRepository.GetLastTransactionForCard(cardNumber);
             var now = DateTime.Now.Day;
@@ -87,9 +90,11 @@ namespace Quiz_2.Services
             }
             else
             {
-                card.DailyLimmit = card.DailyLimmit + amount;
+                _cardRepository.UpdateDailyLimit(cardNumber, amount);
             }
 
         }
+
+
     }
 }

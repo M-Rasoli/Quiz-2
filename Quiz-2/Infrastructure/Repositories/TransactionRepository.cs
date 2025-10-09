@@ -39,7 +39,7 @@ namespace Quiz_2.Infrastructure.Repositories
                     Amount = x.Amount,
                     TransactionDate = x.TransactionDate,
                     IsSuccessful = x.IsSuccessful
-                    
+
                 }).ToList();
         }
         public List<GetTransactionDto> GetTransactionForDestination(string cardNumber)
@@ -74,7 +74,7 @@ namespace Quiz_2.Infrastructure.Repositories
             {
                 date = DateTime.Now;
             }
-                var lastDay = date.Day;
+            var lastDay = date.Day;
             return lastDay;
         }
 
